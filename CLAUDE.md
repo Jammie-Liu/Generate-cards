@@ -44,7 +44,7 @@
 - 不放參考圖、不放美化插圖，只用排版、色塊、圖示、表格、簡單圖解。
 - 數學式用 KaTeX，程式碼用語法高亮。
 - 風格：第一次先做 3 種給使用者挑，選定後所有圖卡沿用同一風格（選定後寫回本檔）。
-- 選定的 HTML 風格：**日系說明書風**（範本：`html/01-tftp.html`，新卡直接複製它改內容）
+- 選定的 HTML 風格：**日系說明書風**（範本：`html/tftp/01-tftp.html`，新卡直接複製它改內容）
   - 配色：黑 `#111` ＋ 亮黃 `#ffd400`，底色米白 `#fffef6`；強調「結束 / 錯誤」用紅 `#e60012`
   - 頂部黑色橫條：左「主題 使用說明書」、右黃底頁碼（例 `01 / 03`）
   - 標題區：左邊英文小標＋大標＋一句話總結（關鍵字黃底），右邊「規格一覽」表
@@ -60,7 +60,7 @@
 - 比 HTML 版更生動，插圖由 Claude 用程式畫 SVG 向量圖再輸出 PNG（環境沒有 AI 生圖工具）。
 - 風格可以跟 HTML 不同。
 - 尺寸：IG **1080×1350**（除非使用者另外指定）。IG 版字數少，內容要精簡（例：程式碼、完整表格不放）。
-- 選定的 PNG 風格（範本：`png/src/`，產生器：`tools/`）：
+- 選定的 PNG 風格（範本：`png/tftp/src/`，產生器：`tools/build_<主題>_png.py`）：
   - **系列封面** `00-主題-cover.png`：「說明書插畫版」
     - 黑色頂部橫條（「主題 使用說明書」＋「全 N 章」）、黃底大標題、一句比喻
     - 中間一張大插圖（例：兩個人用手機一頁一頁傳小說，烏雲打掉一頁）
@@ -74,15 +74,17 @@
 
 ## 檔名
 
-三階段同名，只換副檔名，前面加兩位數編號：
+每個主題一個子資料夾（主題名小寫英文，例 `tftp`、`endianness`、`socket`）。三階段同名，只換副檔名，前面加兩位數編號（全 repo 接續編號，不因主題重來）：
 
 ```
-notes/01-sql-join.md
-html/01-sql-join.html
-png/01-sql-join.png
+notes/sql-join/09-sql-join.md
+html/sql-join/09-sql-join.html
+png/sql-join/09-sql-join.png
+png/sql-join/src/09-sql-join.html   ← PNG 的原始 HTML
 ```
 
-- 系列封面只有 PNG：`png/00-主題-cover.png`（例 `00-tftp-cover.png`）。
+- 系列封面只有 PNG：`png/主題/00-主題-cover.png`（例 `png/tftp/00-tftp-cover.png`）。
+- 產生器放 `tools/build_主題_png.py`，`OUT` 指到 `png/主題/src`。
 
 ## 溝通偏好
 

@@ -1,6 +1,8 @@
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from png_parts import *
-from build_endianness_png import tag, arrow, txt, comic, thought, pv, P1_CSS, HEAD, BG, Y, R, OUT
+from build_endianness_png import tag, arrow, txt, comic, thought, pv, P1_CSS, HEAD, BG, Y, R
+import os
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","socket","src")
 GRAY="#bdbdbd"
 
 def mailbox(x,y,s=1,label="",lfill="#fff",body="#111"):

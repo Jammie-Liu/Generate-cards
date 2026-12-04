@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from png_parts import *
 import os
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","src")
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","tftp","src")
 GRAY="#cfcfcf"
 
 def tag(x,y,w,text,fs=20,bg="#111",fg=Y):

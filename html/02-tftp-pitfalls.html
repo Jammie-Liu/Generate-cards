@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 TFTP 的兩個坑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(window.hljs) hljs.highlightAll();
+  if(window.renderMathInElement) renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]});
+});
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+body{display:flex;justify-content:center;padding:24px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{padding:0}}
+.card{width:210mm;height:297mm;overflow:hidden;position:relative}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top}
+pre{margin:0} pre code.hljs{padding:8px 10px}
+.seq text{text-anchor:middle}
+
+body{background:#cfcfcf;color:#111;font-family:'Noto Sans TC',sans-serif}
+:root{--y:#ffd400;--ysoft:#fff6bf}
+.card{background:#fffef6;padding:10mm 11mm 8mm;display:grid;grid-template-rows:auto auto 1fr auto;row-gap:4mm}
+.band{display:flex;justify-content:space-between;align-items:center;background:#111;color:var(--y);padding:5px 10px;font-weight:900;font-size:12px;letter-spacing:2px}
+.band span:last-child{background:var(--y);color:#111;padding:1px 8px}
+.ttl{display:grid;grid-template-columns:1fr 46mm;gap:5mm;align-items:stretch}
+.ttl h1{font-size:33px;font-weight:900;line-height:1.2;border-bottom:4px solid #111;padding-bottom:4px}
+.ttl h1 small{display:block;font-size:13px;font-weight:700;letter-spacing:1px;color:#555}
+.ttl p{font-size:14.5px;line-height:1.65;margin-top:6px;font-weight:500}
+.ttl p b{background:var(--y);padding:0 2px}
+.spec{border:3px solid #111;font-size:11.5px}
+.spec div{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #111}
+.spec div:last-child{border-bottom:none}
+.spec div:first-child{background:#111;color:#fff;font-weight:900;justify-content:center;letter-spacing:2px}
+.spec b{font-weight:900}
+.steps{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:4mm;min-height:0;zoom:1.16}
+.st{border:3px solid #111;display:flex;flex-direction:column;min-height:0}
+.st h2{display:flex;align-items:center;gap:8px;border-bottom:3px solid #111;font-size:16px;font-weight:900;padding:0 10px 0 0;background:#fff}
+.st h2 .no{background:#111;color:var(--y);padding:6px 10px;font-size:11px;letter-spacing:1px;line-height:1.1;text-align:center}
+.st h2 .no b{display:block;font-size:20px}
+.bd{padding:9px 10px;display:flex;flex-direction:column;gap:8px}
+.cmp{font-size:12.5px}
+.cmp th,.cmp td{padding:4px 6px;border:1.5px solid #111}
+.cmp thead th{background:#111;color:#fff;text-align:center}
+.cmp tbody th{background:#eee;white-space:nowrap}
+.cmp .t{background:var(--ysoft);font-weight:700}
+.cmp small{display:block;font-size:10.5px;color:#444;font-weight:400}
+.warn{border:2px solid #111;font-size:12px;line-height:1.5;display:grid;grid-template-columns:34px 1fr}
+.warn .ic{background:repeating-linear-gradient(-45deg,var(--y) 0 6px,#111 6px 12px);display:grid;place-items:center}
+.warn .ic span{background:var(--y);border:2px solid #111;font-weight:900;width:22px;height:22px;display:grid;place-items:center;font-size:13px}
+.warn p{padding:5px 8px}
+.point{font-size:12.5px;line-height:1.55}
+.point::before{content:'POINT';background:#111;color:var(--y);font-weight:900;font-size:10px;letter-spacing:1px;padding:1px 6px;margin-right:6px}
+.ops{font-size:12.5px}
+.ops td{padding:6px 4px;border-bottom:1.5px dotted #111}
+.ops .k{width:30px}
+.ops .k span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:12px}
+.ops .s{background:#fff;border:1.5px solid #111;border-radius:10px;padding:1px 7px;font-size:11.5px;display:inline-block;position:relative}
+.seq{width:100%;background:#fff;border:1.5px solid #111}
+.seq text{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700}
+.seq .lane{fill:#111;letter-spacing:1px}
+.seq .life{stroke:#111;stroke-width:1;stroke-dasharray:2 3}
+.seq .head{fill:#111}
+.seq .data line{stroke:#111;stroke-width:2} .seq .data text{fill:#111}
+.seq .ack line{stroke:#111;stroke-width:2;stroke-dasharray:7 3} .seq .ack text{fill:#111}
+.seq .lost line{stroke:#999;stroke-width:2;stroke-dasharray:3 3} .seq .lost text{fill:#999} .seq .x{fill:#e60012!important;font-size:16px}
+.seq .timer circle{fill:var(--y);stroke:#111;stroke-width:1.6} .seq .timer path{fill:none;stroke:#111;stroke-width:1.6} .seq .timer text{fill:#111;text-anchor:start;font-family:'Noto Sans TC';font-weight:900}
+.key{font-size:14px;font-weight:900} .key b{background:var(--y);padding:0 3px}
+.case{font-size:12px}
+.case .cap{font-weight:900;margin-bottom:3px}
+.bars{display:flex;gap:3px;height:22px}
+.bars span{border:2px solid #111;background:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+.bars .end{background:#e60012;border-color:#e60012;color:#fff}
+.case .res{margin-top:3px;color:#333}
+pre{font-size:11.5px;line-height:1.5} pre code.hljs{background:#fff;border:1.5px solid #111}
+.formula{font-size:14px;text-align:center}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;border-top:3px solid #111;padding-top:3mm}
+.foot .pg{background:#111;color:#fff;padding:2px 10px}
+
+</style>
+<style>
+.full{grid-column:1/-1}
+.steps.v2{grid-template-columns:1fr 1fr 1.15fr;grid-template-rows:auto 1fr}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}
+ol.nl{list-style:none;counter-reset:n;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+ol.nl li{counter-increment:n;display:grid;grid-template-columns:22px 1fr;gap:6px}
+ol.nl li::before{content:counter(n);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:11px}
+ol.nl li.bad::before{background:#e60012}
+.xo{display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.45}
+.xo div{display:grid;grid-template-columns:26px 1fr;gap:6px;border:1.5px solid #111;padding:6px 8px;background:#fff}
+.xo .no{color:#e60012;font-weight:900;font-size:16px}
+.xo .ok{color:#111;font-weight:900;font-size:16px}
+.xo div.good{background:#fff6bf}
+.big{font-size:22px;font-weight:900;text-align:center;font-family:'JetBrains Mono',monospace}
+.odo{display:flex;align-items:center;justify-content:center;gap:8px;font-family:'JetBrains Mono',monospace}
+.odo .d{border:2.5px solid #111;background:#111;color:#ffd400;padding:4px 8px;font-size:18px;font-weight:700;letter-spacing:2px}
+.odo .d.z{background:#fff;color:#111}
+.odo small{display:block;text-align:center;font-size:10.5px;font-weight:700;color:#444;margin-top:2px}
+.odo .arr{font-size:20px;font-weight:900}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;background:#fff;border:1.5px solid #111;padding:6px 8px;text-align:center}
+.mono b{background:#ffd400;padding:0 3px}
+.small{font-size:12px;line-height:1.55}
+.pkts{display:flex;flex-direction:column;gap:7px;font-size:11px}
+.pk .nm{font-weight:900;font-size:12px;margin-bottom:2px}
+.pk .row{display:flex}
+.pk .row span{border:1.5px solid #111;margin-right:-1.5px;padding:3px 2px;text-align:center;background:#fff;font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden}
+.pk .row span.op{background:#111;color:#ffd400;font-weight:700}
+.pk .row span.z{background:#fff6bf;flex:0 0 22px}
+.err{font-size:12px}
+.err td{padding:4px 6px;border-bottom:1.5px dotted #111}
+.err td:first-child{width:28px}
+.err td:first-child span{display:grid;place-items:center;width:20px;height:20px;background:#111;color:#fff;font-weight:900;font-size:11px;border-radius:50%}
+.err tr.hl td{background:#fff6bf}
+.flow{width:100%;background:#fff;border:1.5px solid #111}
+.flow text{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;fill:#111}
+.flow .zh{font-family:'Noto Sans TC';font-weight:900}
+.flow rect{fill:#fff;stroke:#111;stroke-width:2}
+.flow rect.k{fill:#111}
+.flow text.w{fill:#ffd400}
+.flow line{stroke:#111;stroke-width:2}
+.flow .dash{stroke-dasharray:6 3}
+.flow .head{fill:#111}
+.seq .dup line{stroke:#e60012;stroke-width:2.4} .seq .dup text{fill:#e60012}
+.seq .slow path{fill:none;stroke:#111;stroke-width:2;stroke-dasharray:7 3}
+.seq .slow text{fill:#111}
+.seq .hr{fill:#e60012}
+.seq .lb{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.steps.v2 .st:not(.full) .bd{zoom:1.12}
+.steps.v2 .st:not(.full) .bd{padding-top:12px}
+ol.nl li>span{display:block}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="band"><span>TFTP 使用說明書</span><span>02 / 03</span></div>
+<div class="ttl"><div><h1><small>Troubleshooting · 重複傳送與編號用完</small>TFTP 的兩個坑</h1>
+<p><b>ACK 遲到</b>會讓每塊資料都傳兩次（魔法師的學徒症候群）；區塊編號只有 <b>2 byte</b>，傳到 65535 就得<b>從 0 重來</b>（roll-over）。</p></div>
+<div class="spec"><div>故障排除一覽</div><div>症狀<b>每塊傳兩次</b></div><div>原因<b>ACK 遲到</b></div><div>解法<b>重複 ACK 不理</b></div><div>編號上限<b>65535</b></div><div>檔案上限<b>≈ 32 MB</b></div></div></div>
+<div class="steps v2">
+<section class="st full"><h2><span class="no">STEP<b>1</b></span>魔法師的學徒症候群（Sorcerer's Apprentice Syndrome）</h2><div class="bd"><div class="two">
+<div><svg class="seq" viewBox="0 0 380 256" role="img" aria-label="ACK 遲到造成每塊重複傳送的時序圖">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker></defs><defs><marker id="a2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="hr"/></marker></defs>
+<text x="60" y="12" class="lane">SENDER</text><text x="320" y="12" class="lane">RECEIVER</text>
+<line x1="60" y1="20" x2="60" y2="222" class="life"/><line x1="320" y1="20" x2="320" y2="222" class="life"/>
+<g class="data"><line x1="60" y1="30" x2="320" y2="46" marker-end="url(#a2)"/><text x="190" y="32" class="lb">DATA 5</text></g>
+<g class="slow"><path d="M320 54 L60 140" marker-end="url(#a2)"/><text x="262" y="62" class="lb">ACK 5 塞車中…</text></g>
+<g class="timer"><circle cx="36" cy="92" r="9"/><path d="M36 86v6l4 3"/></g>
+<g class="data"><line x1="60" y1="92" x2="320" y2="108" marker-end="url(#a2)"/><text x="112" y="88" class="lb">① 逾時重傳 DATA 5</text></g>
+<g class="data"><line x1="60" y1="148" x2="320" y2="164" marker-end="url(#a2)"/><text x="120" y="145" class="lb">② DATA 6</text></g>
+<g class="ack"><path d="M320 114 L60 184" style="fill:none;stroke:#111;stroke-width:2;stroke-dasharray:7 3" marker-end="url(#a2)"/><text x="272" y="118" class="lb">③ 又一個 ACK 5</text></g>
+<g class="dup"><line x1="60" y1="196" x2="320" y2="212" marker-end="url(#a2r)"/><text x="190" y="198" class="lb">③ DATA 6 又送一次！</text></g>
+<text x="190" y="246" class="lane" style="fill:#e60012;font-family:'Noto Sans TC';font-weight:900;font-size:12px">④ 之後每塊都傳兩次…</text>
+</svg></div>
+<div style="display:flex;flex-direction:column;gap:9px">
+<div class="warn"><div class="ic"><span>!</span></div><p><b>原因</b>：ACK <b>遲到</b>（不是掉了）＋「收到 ACK 就送下一塊」的規則</p></div>
+<ol class="nl">
+<li><span>送 DATA 5，ACK 5 塞車，計時器先響 → 重傳 DATA 5</span></li>
+<li><span>遲到的 ACK 5 到了 → 送 DATA 6</span></li>
+<li><span>對方收到重複的 DATA 5，又回一次 ACK 5 → 又送一次 DATA 6</span></li>
+<li class="bad"><span>從此每塊都傳兩次，停不下來</span></li>
+</ol>
+<p class="point">像魔法師的學徒叫掃把去提水，掃把越變越多，停不下來</p>
+</div></div></div></section>
+<section class="st"><h2><span class="no">STEP<b>2</b></span>解法</h2><div class="bd">
+<div class="xo">
+<div><span class="no">✕</span><span>收到 ACK 就送下一塊，<b>重複的也算</b></span></div>
+<div class="good"><span class="ok">◯</span><span>收到<b>重複的 ACK</b> → 不理它</span></div>
+<div class="good"><span class="ok">◯</span><span>只有<b>計時器到期</b>才重送</span></div>
+</div>
+<p class="point">重送只看計時器，不看 ACK</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>3</b></span>大小上限</h2><div class="bd">
+<p class="small">區塊編號只有 <b>2 byte</b> → 最大 <b>65535</b></p>
+<p class="big">$512 \times 65535$</p>
+<p class="mono">= 33,553,920 bytes ≈ <b>32 MB</b></p>
+<p class="point">超過 32 MB 就沒有編號可用</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>4</b></span>Roll-over</h2><div class="bd">
+<div class="odo"><div><div class="d">FF FF</div><small>65535</small></div><span class="arr">→</span><div><div class="d z">00 00</div><small>0</small></div></div>
+<p class="small">像時鐘 59 分之後回到 00</p>
+<pre><code class="language-text">1, 2, …, 65535, 0, 1, 2, …</code></pre>
+<p class="point">作業規定 wrap to zero</p>
+<p class="small">RFC 1350：區塊從 1 開始；WRQ 用 ACK 0 回覆</p>
+</div></section>
+</div>
+<footer class="foot"><span>▶ 下一頁：TFTP 的門牌與出錯處理</span><span class="pg">P.02</span></footer>
+</main>
+</body>
+</html>

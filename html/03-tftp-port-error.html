@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 TFTP 的門牌與出錯處理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(window.hljs) hljs.highlightAll();
+  if(window.renderMathInElement) renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]});
+});
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+body{display:flex;justify-content:center;padding:24px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{padding:0}}
+.card{width:210mm;height:297mm;overflow:hidden;position:relative}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top}
+pre{margin:0} pre code.hljs{padding:8px 10px}
+.seq text{text-anchor:middle}
+
+body{background:#cfcfcf;color:#111;font-family:'Noto Sans TC',sans-serif}
+:root{--y:#ffd400;--ysoft:#fff6bf}
+.card{background:#fffef6;padding:10mm 11mm 8mm;display:grid;grid-template-rows:auto auto 1fr auto;row-gap:4mm}
+.band{display:flex;justify-content:space-between;align-items:center;background:#111;color:var(--y);padding:5px 10px;font-weight:900;font-size:12px;letter-spacing:2px}
+.band span:last-child{background:var(--y);color:#111;padding:1px 8px}
+.ttl{display:grid;grid-template-columns:1fr 46mm;gap:5mm;align-items:stretch}
+.ttl h1{font-size:33px;font-weight:900;line-height:1.2;border-bottom:4px solid #111;padding-bottom:4px}
+.ttl h1 small{display:block;font-size:13px;font-weight:700;letter-spacing:1px;color:#555}
+.ttl p{font-size:14.5px;line-height:1.65;margin-top:6px;font-weight:500}
+.ttl p b{background:var(--y);padding:0 2px}
+.spec{border:3px solid #111;font-size:11.5px}
+.spec div{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #111}
+.spec div:last-child{border-bottom:none}
+.spec div:first-child{background:#111;color:#fff;font-weight:900;justify-content:center;letter-spacing:2px}
+.spec b{font-weight:900}
+.steps{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:4mm;min-height:0;zoom:1.16}
+.st{border:3px solid #111;display:flex;flex-direction:column;min-height:0}
+.st h2{display:flex;align-items:center;gap:8px;border-bottom:3px solid #111;font-size:16px;font-weight:900;padding:0 10px 0 0;background:#fff}
+.st h2 .no{background:#111;color:var(--y);padding:6px 10px;font-size:11px;letter-spacing:1px;line-height:1.1;text-align:center}
+.st h2 .no b{display:block;font-size:20px}
+.bd{padding:9px 10px;display:flex;flex-direction:column;gap:8px}
+.cmp{font-size:12.5px}
+.cmp th,.cmp td{padding:4px 6px;border:1.5px solid #111}
+.cmp thead th{background:#111;color:#fff;text-align:center}
+.cmp tbody th{background:#eee;white-space:nowrap}
+.cmp .t{background:var(--ysoft);font-weight:700}
+.cmp small{display:block;font-size:10.5px;color:#444;font-weight:400}
+.warn{border:2px solid #111;font-size:12px;line-height:1.5;display:grid;grid-template-columns:34px 1fr}
+.warn .ic{background:repeating-linear-gradient(-45deg,var(--y) 0 6px,#111 6px 12px);display:grid;place-items:center}
+.warn .ic span{background:var(--y);border:2px solid #111;font-weight:900;width:22px;height:22px;display:grid;place-items:center;font-size:13px}
+.warn p{padding:5px 8px}
+.point{font-size:12.5px;line-height:1.55}
+.point::before{content:'POINT';background:#111;color:var(--y);font-weight:900;font-size:10px;letter-spacing:1px;padding:1px 6px;margin-right:6px}
+.ops{font-size:12.5px}
+.ops td{padding:6px 4px;border-bottom:1.5px dotted #111}
+.ops .k{width:30px}
+.ops .k span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:12px}
+.ops .s{background:#fff;border:1.5px solid #111;border-radius:10px;padding:1px 7px;font-size:11.5px;display:inline-block;position:relative}
+.seq{width:100%;background:#fff;border:1.5px solid #111}
+.seq text{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700}
+.seq .lane{fill:#111;letter-spacing:1px}
+.seq .life{stroke:#111;stroke-width:1;stroke-dasharray:2 3}
+.seq .head{fill:#111}
+.seq .data line{stroke:#111;stroke-width:2} .seq .data text{fill:#111}
+.seq .ack line{stroke:#111;stroke-width:2;stroke-dasharray:7 3} .seq .ack text{fill:#111}
+.seq .lost line{stroke:#999;stroke-width:2;stroke-dasharray:3 3} .seq .lost text{fill:#999} .seq .x{fill:#e60012!important;font-size:16px}
+.seq .timer circle{fill:var(--y);stroke:#111;stroke-width:1.6} .seq .timer path{fill:none;stroke:#111;stroke-width:1.6} .seq .timer text{fill:#111;text-anchor:start;font-family:'Noto Sans TC';font-weight:900}
+.key{font-size:14px;font-weight:900} .key b{background:var(--y);padding:0 3px}
+.case{font-size:12px}
+.case .cap{font-weight:900;margin-bottom:3px}
+.bars{display:flex;gap:3px;height:22px}
+.bars span{border:2px solid #111;background:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+.bars .end{background:#e60012;border-color:#e60012;color:#fff}
+.case .res{margin-top:3px;color:#333}
+pre{font-size:11.5px;line-height:1.5} pre code.hljs{background:#fff;border:1.5px solid #111}
+.formula{font-size:14px;text-align:center}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;border-top:3px solid #111;padding-top:3mm}
+.foot .pg{background:#111;color:#fff;padding:2px 10px}
+
+</style>
+<style>
+.full{grid-column:1/-1}
+.steps.v2{grid-template-columns:1fr 1fr 1.15fr;grid-template-rows:auto 1fr}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}
+ol.nl{list-style:none;counter-reset:n;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+ol.nl li{counter-increment:n;display:grid;grid-template-columns:22px 1fr;gap:6px}
+ol.nl li::before{content:counter(n);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:11px}
+ol.nl li.bad::before{background:#e60012}
+.xo{display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.45}
+.xo div{display:grid;grid-template-columns:26px 1fr;gap:6px;border:1.5px solid #111;padding:6px 8px;background:#fff}
+.xo .no{color:#e60012;font-weight:900;font-size:16px}
+.xo .ok{color:#111;font-weight:900;font-size:16px}
+.xo div.good{background:#fff6bf}
+.big{font-size:22px;font-weight:900;text-align:center;font-family:'JetBrains Mono',monospace}
+.odo{display:flex;align-items:center;justify-content:center;gap:8px;font-family:'JetBrains Mono',monospace}
+.odo .d{border:2.5px solid #111;background:#111;color:#ffd400;padding:4px 8px;font-size:18px;font-weight:700;letter-spacing:2px}
+.odo .d.z{background:#fff;color:#111}
+.odo small{display:block;text-align:center;font-size:10.5px;font-weight:700;color:#444;margin-top:2px}
+.odo .arr{font-size:20px;font-weight:900}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;background:#fff;border:1.5px solid #111;padding:6px 8px;text-align:center}
+.mono b{background:#ffd400;padding:0 3px}
+.small{font-size:12px;line-height:1.55}
+.pkts{display:flex;flex-direction:column;gap:7px;font-size:11px}
+.pk .nm{font-weight:900;font-size:12px;margin-bottom:2px}
+.pk .row{display:flex}
+.pk .row span{border:1.5px solid #111;margin-right:-1.5px;padding:3px 2px;text-align:center;background:#fff;font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden}
+.pk .row span.op{background:#111;color:#ffd400;font-weight:700}
+.pk .row span.z{background:#fff6bf;flex:0 0 22px}
+.err{font-size:12px}
+.err td{padding:4px 6px;border-bottom:1.5px dotted #111}
+.err td:first-child{width:28px}
+.err td:first-child span{display:grid;place-items:center;width:20px;height:20px;background:#111;color:#fff;font-weight:900;font-size:11px;border-radius:50%}
+.err tr.hl td{background:#fff6bf}
+.flow{width:100%;background:#fff;border:1.5px solid #111}
+.flow text{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;fill:#111}
+.flow .zh{font-family:'Noto Sans TC';font-weight:900}
+.flow rect{fill:#fff;stroke:#111;stroke-width:2}
+.flow rect.k{fill:#111}
+.flow text.w{fill:#ffd400}
+.flow line{stroke:#111;stroke-width:2}
+.flow .dash{stroke-dasharray:6 3}
+.flow .head{fill:#111}
+.seq .dup line{stroke:#e60012;stroke-width:2.4} .seq .dup text{fill:#e60012}
+.seq .slow path{fill:none;stroke:#111;stroke-width:2;stroke-dasharray:7 3}
+.seq .slow text{fill:#111}
+.seq .hr{fill:#e60012}
+.seq .lb{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.steps.v2 .st:not(.full) .bd{zoom:1.12}
+.steps.v2 .st:not(.full) .bd{padding-top:12px}
+ol.nl li>span{display:block}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="band"><span>TFTP 使用說明書</span><span>03 / 03</span></div>
+<div class="ttl"><div><h1><small>Ports &amp; Errors</small>TFTP 的門牌與出錯處理</h1>
+<p>Server 在 <b>port 69</b> 接請求，再開<b>新 port</b> 跟每位客人傳檔（TID）；出錯就回 <b>ERROR</b> 封包，但因為沒有帳密，只適合在內網用。</p></div>
+<div class="spec"><div>規格一覽</div><div>接請求<b>port 69</b></div><div>傳檔<b>隨機新 port</b></div><div>TID<b>一對 port</b></div><div>出錯<b>opcode 5</b></div><div>帳密<b>無</b></div></div></div>
+<div class="steps">
+<section class="st"><h2><span class="no">STEP<b>1</b></span>Port 69 與 TID</h2><div class="bd">
+<svg class="flow" viewBox="0 0 340 190" role="img" aria-label="Client 先寄到 port 69，之後改跟新 port 傳檔">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker></defs>
+<rect x="8" y="58" width="92" height="72"/><text x="54" y="88" class="zh" text-anchor="middle">Client</text><text x="54" y="106" text-anchor="middle">:54321</text>
+<rect x="226" y="14" width="106" height="52" class="k"/><text x="279" y="36" class="zh w" text-anchor="middle">總機</text><text x="279" y="54" class="w" text-anchor="middle">Server :69</text>
+<rect x="226" y="120" width="106" height="52"/><text x="279" y="142" class="zh" text-anchor="middle">專員</text><text x="279" y="160" text-anchor="middle">Server :50123</text>
+<line x1="100" y1="72" x2="226" y2="42" marker-end="url(#a3)"/><text x="158" y="46" text-anchor="middle">① RRQ</text>
+<line x1="279" y1="66" x2="279" y2="120" class="dash" marker-end="url(#a3)"/><text x="284" y="98" class="zh" style="font-size:10px">② 轉接</text>
+<line x1="226" y1="138" x2="100" y2="112" marker-end="url(#a3)"/><text x="158" y="114" text-anchor="middle">③ DATA</text>
+<line x1="100" y1="124" x2="226" y2="156" marker-end="url(#a3)"/><text x="160" y="160" text-anchor="middle">④ ACK</text>
+</svg>
+<p class="small">收到請求後開<b>新的隨機 port</b>，69 空出來接下一位。這對 port 號碼叫 <b>TID</b>（Transfer ID），用來辨認是哪一筆傳輸。</p>
+<p class="point">錯的 port 寄來 → 回 ERROR 5，不中斷原傳輸</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>2</b></span>封包格式</h2><div class="bd">
+<div class="pkts">
+<div class="pk"><div class="nm">RRQ / WRQ</div><div class="row"><span class="op" style="flex:0 0 18%">opcode</span><span style="flex:1">檔名</span><span class="z">0</span><span style="flex:0 0 24%">模式</span><span class="z">0</span></div></div>
+<div class="pk"><div class="nm">DATA</div><div class="row"><span class="op" style="flex:0 0 18%">opcode</span><span style="flex:0 0 22%">區塊編號</span><span style="flex:1">資料 ≤ 512 B</span></div></div>
+<div class="pk"><div class="nm">ACK</div><div class="row"><span class="op" style="flex:0 0 18%">opcode</span><span style="flex:0 0 22%">區塊編號</span></div></div>
+<div class="pk"><div class="nm">ERROR</div><div class="row"><span class="op" style="flex:0 0 18%">opcode</span><span style="flex:0 0 22%">錯誤碼</span><span style="flex:1">訊息</span><span class="z">0</span></div></div>
+</div>
+<p class="point">黃格 0 = 字串結束記號</p>
+<p class="small"><b>模式</b>：octet = 原封不動傳 byte；netascii = 文字模式，統一換行（CR LF）</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>3</b></span>錯誤碼</h2><div class="bd">
+<table class="err"><tbody>
+<tr><td><span>0</span></td><td>未定義（看訊息）</td></tr>
+<tr><td><span>1</span></td><td>File not found</td></tr>
+<tr><td><span>2</span></td><td>Access violation</td></tr>
+<tr><td><span>3</span></td><td>Disk full</td></tr>
+<tr><td><span>4</span></td><td>Illegal TFTP operation</td></tr>
+<tr class="hl"><td><span>5</span></td><td>Unknown transfer ID <small>← 錯 port</small></td></tr>
+<tr><td><span>6</span></td><td>File already exists</td></tr>
+<tr><td><span>7</span></td><td>No such user</td></tr>
+</tbody></table>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>4</b></span>安全性</h2><div class="bd">
+<div class="warn"><div class="ic"><span>!</span></div><p><b>注意</b>：沒有帳密，知道檔名就能讀寫，像<b>不上鎖的取貨櫃</b></p></div>
+<p class="point">實務上這樣用</p>
+<ol class="nl">
+<li><span>只在<b>內網</b>用</span></li>
+<li><span>限制在<b>某個資料夾</b></span></li>
+<li><span>常<b>關掉寫入</b></span></li>
+</ol>
+</div></section>
+</div>
+<footer class="foot"><span>▶ TFTP 系列完</span><span class="pg">P.03</span></footer>
+</main>
+</body>
+</html>

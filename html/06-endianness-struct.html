@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 Python struct</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(window.hljs) hljs.highlightAll();
+  if(window.renderMathInElement) renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]});
+});
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+body{display:flex;justify-content:center;padding:24px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{padding:0}}
+.card{width:210mm;height:297mm;overflow:hidden;position:relative}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top}
+pre{margin:0} pre code.hljs{padding:8px 10px}
+.seq text{text-anchor:middle}
+
+body{background:#cfcfcf;color:#111;font-family:'Noto Sans TC',sans-serif}
+:root{--y:#ffd400;--ysoft:#fff6bf}
+.card{background:#fffef6;padding:10mm 11mm 8mm;display:grid;grid-template-rows:auto auto 1fr auto;row-gap:4mm}
+.band{display:flex;justify-content:space-between;align-items:center;background:#111;color:var(--y);padding:5px 10px;font-weight:900;font-size:12px;letter-spacing:2px}
+.band span:last-child{background:var(--y);color:#111;padding:1px 8px}
+.ttl{display:grid;grid-template-columns:1fr 46mm;gap:5mm;align-items:stretch}
+.ttl h1{font-size:33px;font-weight:900;line-height:1.2;border-bottom:4px solid #111;padding-bottom:4px}
+.ttl h1 small{display:block;font-size:13px;font-weight:700;letter-spacing:1px;color:#555}
+.ttl p{font-size:14.5px;line-height:1.65;margin-top:6px;font-weight:500}
+.ttl p b{background:var(--y);padding:0 2px}
+.spec{border:3px solid #111;font-size:11.5px}
+.spec div{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #111}
+.spec div:last-child{border-bottom:none}
+.spec div:first-child{background:#111;color:#fff;font-weight:900;justify-content:center;letter-spacing:2px}
+.spec b{font-weight:900}
+.steps{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:4mm;min-height:0;zoom:1.16}
+.st{border:3px solid #111;display:flex;flex-direction:column;min-height:0}
+.st h2{display:flex;align-items:center;gap:8px;border-bottom:3px solid #111;font-size:16px;font-weight:900;padding:0 10px 0 0;background:#fff}
+.st h2 .no{background:#111;color:var(--y);padding:6px 10px;font-size:11px;letter-spacing:1px;line-height:1.1;text-align:center}
+.st h2 .no b{display:block;font-size:20px}
+.bd{padding:9px 10px;display:flex;flex-direction:column;gap:8px}
+.cmp{font-size:12.5px}
+.cmp th,.cmp td{padding:4px 6px;border:1.5px solid #111}
+.cmp thead th{background:#111;color:#fff;text-align:center}
+.cmp tbody th{background:#eee;white-space:nowrap}
+.cmp .t{background:var(--ysoft);font-weight:700}
+.cmp small{display:block;font-size:10.5px;color:#444;font-weight:400}
+.warn{border:2px solid #111;font-size:12px;line-height:1.5;display:grid;grid-template-columns:34px 1fr}
+.warn .ic{background:repeating-linear-gradient(-45deg,var(--y) 0 6px,#111 6px 12px);display:grid;place-items:center}
+.warn .ic span{background:var(--y);border:2px solid #111;font-weight:900;width:22px;height:22px;display:grid;place-items:center;font-size:13px}
+.warn p{padding:5px 8px}
+.point{font-size:12.5px;line-height:1.55}
+.point::before{content:'POINT';background:#111;color:var(--y);font-weight:900;font-size:10px;letter-spacing:1px;padding:1px 6px;margin-right:6px}
+.ops{font-size:12.5px}
+.ops td{padding:6px 4px;border-bottom:1.5px dotted #111}
+.ops .k{width:30px}
+.ops .k span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:12px}
+.ops .s{background:#fff;border:1.5px solid #111;border-radius:10px;padding:1px 7px;font-size:11.5px;display:inline-block;position:relative}
+.seq{width:100%;background:#fff;border:1.5px solid #111}
+.seq text{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700}
+.seq .lane{fill:#111;letter-spacing:1px}
+.seq .life{stroke:#111;stroke-width:1;stroke-dasharray:2 3}
+.seq .head{fill:#111}
+.seq .data line{stroke:#111;stroke-width:2} .seq .data text{fill:#111}
+.seq .ack line{stroke:#111;stroke-width:2;stroke-dasharray:7 3} .seq .ack text{fill:#111}
+.seq .lost line{stroke:#999;stroke-width:2;stroke-dasharray:3 3} .seq .lost text{fill:#999} .seq .x{fill:#e60012!important;font-size:16px}
+.seq .timer circle{fill:var(--y);stroke:#111;stroke-width:1.6} .seq .timer path{fill:none;stroke:#111;stroke-width:1.6} .seq .timer text{fill:#111;text-anchor:start;font-family:'Noto Sans TC';font-weight:900}
+.key{font-size:14px;font-weight:900} .key b{background:var(--y);padding:0 3px}
+.case{font-size:12px}
+.case .cap{font-weight:900;margin-bottom:3px}
+.bars{display:flex;gap:3px;height:22px}
+.bars span{border:2px solid #111;background:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+.bars .end{background:#e60012;border-color:#e60012;color:#fff}
+.case .res{margin-top:3px;color:#333}
+pre{font-size:11.5px;line-height:1.5} pre code.hljs{background:#fff;border:1.5px solid #111}
+.formula{font-size:14px;text-align:center}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;border-top:3px solid #111;padding-top:3mm}
+.foot .pg{background:#111;color:#fff;padding:2px 10px}
+
+</style>
+<style>
+.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.st h2 code,.bd code{font-family:'JetBrains Mono',monospace}
+.fmt{font-size:12px}
+.fmt td{padding:4px 6px;border-bottom:1.5px dotted #111}
+.fmt td:first-child{width:34px}
+.fmt td:first-child code{display:grid;place-items:center;width:24px;height:22px;background:#111;color:#ffd400;font-weight:700}
+.fmt tr.hl td{background:#fff6bf}
+.small{font-size:12px;line-height:1.55}
+.mono{font-family:'JetBrains Mono',monospace}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dates>div{border:2px solid #111;background:#fff;text-align:center;padding:6px 4px}
+.dates .c{font-size:11px;font-weight:900;background:#111;color:#ffd400;margin:-6px -4px 6px;padding:2px}
+.dates .d{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
+.dates .d b{background:#ffd400;padding:0 2px}
+.dates small{display:block;font-size:10.5px;color:#444;margin-top:3px}
+.lk{display:grid;grid-template-columns:auto repeat(4,1fr);gap:0;font-family:'JetBrains Mono',monospace;font-size:12px}
+.lk > *{border:1.5px solid #111;margin:0 -1.5px -1.5px 0;text-align:center;padding:5px 2px;background:#fff}
+.lk .h{background:#111;color:#fff;font-size:10.5px;font-weight:700}
+.lk .rl{background:#eee;font-family:'Noto Sans TC';font-weight:900;font-size:11.5px;padding:5px 6px;text-align:left}
+.lk .v{font-size:16px;font-weight:700}
+.lk .bg{background:#fff6bf}
+.lk .first{position:relative}
+.lk .first::after{content:'先放';position:absolute;top:-1px;right:1px;font-size:8.5px;font-family:'Noto Sans TC';font-weight:900;color:#e60012}
+.lk .em{color:#c4c4c4}
+.pkt{display:flex;align-items:center;gap:6px;justify-content:center;font-family:'JetBrains Mono',monospace}
+.pkt span{border:2.5px solid #111;background:#111;color:#ffd400;font-size:18px;font-weight:700;padding:3px 10px;letter-spacing:1px}
+.pkt small{font-family:'Noto Sans TC';font-size:11px;font-weight:700;color:#444}
+.cmp td.bad{color:#e60012;font-weight:900}
+.cmp td.ok{font-weight:900}
+.key b{background:var(--y)}
+</style>
+<style>
+.fmt td:nth-child(2){font-size:12px}
+.tape{display:flex;font-family:'JetBrains Mono',monospace;font-size:12px}
+.tape span{border:2px solid #111;margin-right:-2px;padding:5px 4px;text-align:center;background:#fff;font-weight:700}
+.tape small{display:block;font-family:'Noto Sans TC';font-size:9.5px;color:#444;font-weight:700}
+.tape .pad{background:repeating-linear-gradient(-45deg,#eee 0 4px,#fff 4px 8px);color:#888}
+.tape .y{background:#fff6bf}
+.flowp{display:flex;white-space:nowrap;font-size:11.5px!important;align-items:center;gap:6px;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700}
+.flowp .box{background:#111;color:#ffd400;padding:3px 8px}
+.flowp .v{white-space:nowrap;border:1.5px solid #111;background:#fff;padding:3px 6px}
+.merge{display:flex;align-items:center;justify-content:center;gap:8px;font-family:'JetBrains Mono',monospace}
+.merge .n{text-align:center}
+.merge .n div{border:2px solid #111;background:#fff;padding:3px 8px;font-size:17px;font-weight:700;letter-spacing:1px}
+.merge .n.y div{background:#fff6bf}
+.merge .n small{display:block;font-family:'Noto Sans TC';font-size:10.5px;font-weight:700;color:#444;margin-top:2px}
+.merge .op{font-size:18px;font-weight:900}
+.merge .res div{background:#111;color:#ffd400}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="band"><span>Endianness 使用說明書</span><span>03 / 03</span></div>
+<div class="ttl"><div><h1><small>Python struct Module</small>Python struct：數字 ⇄ byte</h1>
+<p><code>struct.pack</code> 把數字<b>裝箱</b>成 byte（寄信前），<code>struct.unpack</code> 把 byte <b>拆回</b>數字（收信後）；格式開頭寫 <b>!</b> 就是網路順序。</p></div>
+<div class="spec"><div>常用一覽</div><div>網路順序<b>!</b></div><div>1 byte<b>B</b></div><div>2 bytes<b>H</b></div><div>4 bytes<b>I</b></div><div>填充<b>x</b></div></div></div>
+<div class="steps">
+<section class="st"><h2><span class="no">STEP<b>1</b></span>格式符號</h2><div class="bd">
+<table class="fmt"><tbody>
+<tr class="hl"><td><code>!</code></td><td><b>網路順序</b>（= Big）寫網路程式用</td></tr>
+<tr><td><code>&gt;</code></td><td>Big-Endian</td></tr>
+<tr><td><code>&lt;</code></td><td>Little-Endian</td></tr>
+<tr><td><code>B</code></td><td>unsigned char，<b>1 byte</b>（<code>b</code> = signed）</td></tr>
+<tr class="hl"><td><code>H</code></td><td>unsigned short，<b>2 bytes</b></td></tr>
+<tr><td><code>I</code></td><td>unsigned int，<b>4 bytes</b></td></tr>
+<tr><td><code>s</code></td><td>字串（bytes），如 <code>5s</code> = 長度 5</td></tr>
+<tr><td><code>x</code></td><td>填充 byte，沒有值</td></tr></tbody></table>
+<p class="point">讀法：<code>'!HHI'</code> = 網路順序、2 byte、2 byte、4 byte</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>2</b></span>pack：裝箱</h2><div class="bd">
+<div class="flowp"><span class="v">127, 5000, 8888</span><span>→</span><span class="box">pack('!HHIxxxx')</span><span>→</span></div>
+<div class="tape"><span class="y" style="flex:2">007f<small>H</small></span><span class="y" style="flex:2">1388<small>H</small></span><span style="flex:4">000022b8<small>I</small></span><span class="pad" style="flex:4">00000000<small>xxxx</small></span></div>
+<p class="small" style="text-align:center">共 2 + 2 + 4 + 4 = <b>12 bytes</b></p>
+<p class="point">每段多寬由格式字母決定：<code>H</code> 2 格、<code>I</code> 4 格、<code>x</code> 1 格</p>
+<pre><code class="language-python">struct.pack('!H', 48)   # 00 30
+struct.calcsize('!H')   # 2 (bytes)</code></pre>
+<p class="point"><code>binascii.hexlify</code> 只是把 byte 用十六進位顯示，方便看</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>3</b></span>unpack：拆箱</h2><div class="bd">
+<div class="flowp"><span class="v">data</span><span>→</span><span class="box">unpack('!HHIxxxx')</span><span>→</span><span class="v">tuple</span></div>
+<pre><code class="language-python">struct.unpack('!HHIxxxx', data)
+# (127, 5000, 8888)，填充被跳過
+struct.unpack('!H', b'\x00\x03')[0]   # 3</code></pre>
+<div class="warn"><div class="ic"><span>!</span></div><p><b>注意</b>：格式要跟 pack <b>一模一樣</b>，否則會讀錯</p></div>
+<p class="point">回傳 tuple，如 <code>(3,)</code> → 用 <code>[0]</code> 取數字</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>4</b></span>不滿 1 byte 的欄位</h2><div class="bd">
+<p class="small">IP header 開頭的 Version（4 bit）＋ IHL（4 bit）才 1 byte；struct 最小單位是 1 byte → <b>要自己先拼</b></p>
+<div class="merge"><div class="n y"><div>0100</div><small>Version 4</small></div><span class="op">+</span><div class="n"><div>0101</div><small>IHL 5</small></div><span class="op">=</span><div class="n res"><div>0x45</div><small>0100 0101</small></div></div>
+<pre><code class="language-python">b = (4 &lt;&lt; 4) | 5          # 0x45
+struct.pack('!B', b)</code></pre>
+<p class="point">只有 1 byte → 沒有 Endianness 問題</p>
+</div></section>
+</div>
+<footer class="foot"><span>▶ Endianness 系列完</span><span class="pg">P.03</span></footer>
+</main>
+</body>
+</html>

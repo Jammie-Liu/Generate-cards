@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 Socket Thread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(window.hljs) hljs.highlightAll();
+  if(window.renderMathInElement) renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]});
+});
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+body{display:flex;justify-content:center;padding:24px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{padding:0}}
+.card{width:210mm;height:297mm;overflow:hidden;position:relative}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top}
+pre{margin:0} pre code.hljs{padding:8px 10px}
+.seq text{text-anchor:middle}
+
+body{background:#cfcfcf;color:#111;font-family:'Noto Sans TC',sans-serif}
+:root{--y:#ffd400;--ysoft:#fff6bf}
+.card{background:#fffef6;padding:10mm 11mm 8mm;display:grid;grid-template-rows:auto auto 1fr auto;row-gap:4mm}
+.band{display:flex;justify-content:space-between;align-items:center;background:#111;color:var(--y);padding:5px 10px;font-weight:900;font-size:12px;letter-spacing:2px}
+.band span:last-child{background:var(--y);color:#111;padding:1px 8px}
+.ttl{display:grid;grid-template-columns:1fr 46mm;gap:5mm;align-items:stretch}
+.ttl h1{font-size:33px;font-weight:900;line-height:1.2;border-bottom:4px solid #111;padding-bottom:4px}
+.ttl h1 small{display:block;font-size:13px;font-weight:700;letter-spacing:1px;color:#555}
+.ttl p{font-size:14.5px;line-height:1.65;margin-top:6px;font-weight:500}
+.ttl p b{background:var(--y);padding:0 2px}
+.spec{border:3px solid #111;font-size:11.5px}
+.spec div{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #111}
+.spec div:last-child{border-bottom:none}
+.spec div:first-child{background:#111;color:#fff;font-weight:900;justify-content:center;letter-spacing:2px}
+.spec b{font-weight:900}
+.steps{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:4mm;min-height:0;zoom:1.16}
+.st{border:3px solid #111;display:flex;flex-direction:column;min-height:0}
+.st h2{display:flex;align-items:center;gap:8px;border-bottom:3px solid #111;font-size:16px;font-weight:900;padding:0 10px 0 0;background:#fff}
+.st h2 .no{background:#111;color:var(--y);padding:6px 10px;font-size:11px;letter-spacing:1px;line-height:1.1;text-align:center}
+.st h2 .no b{display:block;font-size:20px}
+.bd{padding:9px 10px;display:flex;flex-direction:column;gap:8px}
+.cmp{font-size:12.5px}
+.cmp th,.cmp td{padding:4px 6px;border:1.5px solid #111}
+.cmp thead th{background:#111;color:#fff;text-align:center}
+.cmp tbody th{background:#eee;white-space:nowrap}
+.cmp .t{background:var(--ysoft);font-weight:700}
+.cmp small{display:block;font-size:10.5px;color:#444;font-weight:400}
+.warn{border:2px solid #111;font-size:12px;line-height:1.5;display:grid;grid-template-columns:34px 1fr}
+.warn .ic{background:repeating-linear-gradient(-45deg,var(--y) 0 6px,#111 6px 12px);display:grid;place-items:center}
+.warn .ic span{background:var(--y);border:2px solid #111;font-weight:900;width:22px;height:22px;display:grid;place-items:center;font-size:13px}
+.warn p{padding:5px 8px}
+.point{font-size:12.5px;line-height:1.55}
+.point::before{content:'POINT';background:#111;color:var(--y);font-weight:900;font-size:10px;letter-spacing:1px;padding:1px 6px;margin-right:6px}
+.ops{font-size:12.5px}
+.ops td{padding:6px 4px;border-bottom:1.5px dotted #111}
+.ops .k{width:30px}
+.ops .k span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:12px}
+.ops .s{background:#fff;border:1.5px solid #111;border-radius:10px;padding:1px 7px;font-size:11.5px;display:inline-block;position:relative}
+.seq{width:100%;background:#fff;border:1.5px solid #111}
+.seq text{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700}
+.seq .lane{fill:#111;letter-spacing:1px}
+.seq .life{stroke:#111;stroke-width:1;stroke-dasharray:2 3}
+.seq .head{fill:#111}
+.seq .data line{stroke:#111;stroke-width:2} .seq .data text{fill:#111}
+.seq .ack line{stroke:#111;stroke-width:2;stroke-dasharray:7 3} .seq .ack text{fill:#111}
+.seq .lost line{stroke:#999;stroke-width:2;stroke-dasharray:3 3} .seq .lost text{fill:#999} .seq .x{fill:#e60012!important;font-size:16px}
+.seq .timer circle{fill:var(--y);stroke:#111;stroke-width:1.6} .seq .timer path{fill:none;stroke:#111;stroke-width:1.6} .seq .timer text{fill:#111;text-anchor:start;font-family:'Noto Sans TC';font-weight:900}
+.key{font-size:14px;font-weight:900} .key b{background:var(--y);padding:0 3px}
+.case{font-size:12px}
+.case .cap{font-weight:900;margin-bottom:3px}
+.bars{display:flex;gap:3px;height:22px}
+.bars span{border:2px solid #111;background:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+.bars .end{background:#e60012;border-color:#e60012;color:#fff}
+.case .res{margin-top:3px;color:#333}
+pre{font-size:11.5px;line-height:1.5} pre code.hljs{background:#fff;border:1.5px solid #111}
+.formula{font-size:14px;text-align:center}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;border-top:3px solid #111;padding-top:3mm}
+.foot .pg{background:#111;color:#fff;padding:2px 10px}
+
+</style><style>
+.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.st h2 code,.bd code{font-family:'JetBrains Mono',monospace}
+.small{font-size:12px;line-height:1.55}
+.small b,.point b{background:var(--y);padding:0 2px}
+.kv{font-size:12px}
+.kv td{padding:4px 6px;border-bottom:1.5px dotted #111}
+.kv td:first-child{white-space:nowrap;width:1%}
+.kv td:first-child code{background:#111;color:#ffd400;padding:1px 6px;font-weight:700}
+.env{display:flex;align-items:stretch;justify-content:center;gap:8px;font-family:'JetBrains Mono',monospace}
+.env .box{border:2.5px solid #111;background:#fff;padding:5px 9px;text-align:center;font-weight:700;font-size:13px}
+.env .box small{display:block;font-family:'Noto Sans TC';font-size:10px;color:#444;font-weight:700}
+.env .y{background:#fff6bf}
+.env .k{background:#111;color:#ffd400}
+.env .k small{color:#ddd}
+.env .ar{align-self:center;font-weight:900;font-size:16px}
+.who{font-size:12.5px;text-align:center}
+.who th,.who td{padding:4px 6px;border:1.5px solid #111;text-align:center}
+.who thead th{background:#111;color:#fff}
+.who tbody th{background:#eee;font-family:'JetBrains Mono',monospace;text-align:left}
+.who .yes{background:#fff6bf;font-weight:900}
+.who .no{color:#e60012;font-weight:900}
+.seq .gray line{stroke:#111;stroke-width:2}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="band"><span>Socket 使用說明書</span><span>02 / 02</span></div>
+<div class="ttl"><div><h1><small>Server, Client &amp; Thread</small>Server、Client 與 Thread</h1>
+<p><b>port 是地址，thread 是做事的人</b>：Server 用新 port 分開每位客人的信，用 Thread 讓一個人卡住等信時，別人照樣有人接。</p></div>
+<div class="spec"><div>規格一覽</div><div>總機 port<b>69</b></div><div>專員 port<b>每位新開</b></div><div>Client socket<b>同一個</b></div><div>Python 新 port<b>自動配</b></div><div>Java 新 port<b>49152～65535</b></div></div></div>
+<div class="steps">
+<section class="st"><h2><span class="no">STEP<b>1</b></span>Server 與 Client 的分工</h2><div class="bd">
+<svg class="seq" viewBox="0 0 340 150">
+<text class="lane" x="55" y="16">Client</text><text class="lane" x="55" y="28" style="font-size:9px;fill:#555">port 54321</text>
+<text class="lane" x="200" y="16">Server 69</text><text class="lane" x="200" y="28" style="font-size:9px;fill:#555">總機</text>
+<text class="lane" x="295" y="16">Server 50123</text><text class="lane" x="295" y="28" style="font-size:9px;fill:#555">專員</text>
+<line class="life" x1="55" y1="34" x2="55" y2="145"/><line class="life" x1="200" y1="34" x2="200" y2="145"/><line class="life" x1="295" y1="34" x2="295" y2="145"/>
+<g class="data"><line x1="57" y1="50" x2="194" y2="50"/><path class="head" d="M198 50 l-8 -4 v8z"/><text x="125" y="45">RRQ</text></g>
+<rect x="206" y="58" width="122" height="20" fill="#ffd400" stroke="#111" stroke-width="1.5"/><text x="267" y="72" style="font-size:9.5px;font-family:'Noto Sans TC';font-weight:900">開 Thread＋新 socket</text>
+<path d="M200 68 h6" stroke="#111" stroke-width="1.5"/>
+<g class="data"><line x1="293" y1="100" x2="61" y2="100"/><path class="head" d="M57 100 l8 -4 v8z"/><text x="175" y="95">DATA 1</text></g>
+<g class="ack"><line x1="57" y1="130" x2="289" y2="130"/><path class="head" d="M293 130 l-8 -4 v8z"/><text x="175" y="125">ACK 1</text></g>
+</svg>
+<p class="small"><b>Server</b>：bind 固定 port，一直 <code>recvfrom</code> 等請求；收到後開<b>新 socket（新 port）</b>跟這位客人傳檔。</p>
+<p class="small"><b>Client</b>：不用 bind，第一次寄到 69；之後寄到 <code>recvfrom</code> 拿到的新地址，從頭到尾用<b>同一個 socket</b>。</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>2</b></span>新 port 怎麼來？</h2><div class="bd">
+<table class="cmp"><thead><tr><th></th><th>做法</th></tr></thead><tbody>
+<tr><th>Python</th><td class="t">新 socket 不寫 bind<small>第一次 <code>sendto</code> 時系統自動配一個 port</small></td></tr>
+<tr><th>Java 版</th><td>自己挑隨機 port 再 bind<small>範圍 49152～65535</small></td></tr></tbody></table>
+<div class="env"><div class="box k">69<small>總機</small></div><span class="ar">→ 轉接 →</span><div class="box y">50123<small>專員</small></div></div>
+<p class="point">port 69 空出來，<b>接下一位客人</b>，像總機把客人轉給專員</p>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>3</b></span>沒有 Thread 會怎樣？</h2><div class="bd">
+<p class="small">比喻：只有<b>一個店員</b>時，多拉一條電話線也沒用；他在跟 A 講電話，B 打總機就沒人接。</p>
+<table class="ops"><tbody>
+<tr><td class="k"><span>1</span></td><td>程式一次只執行一行，<code>recvfrom</code> 會<b>停在那裡等</b></td></tr>
+<tr><td class="k"><span>2</span></td><td>整支程式卡在等 A 的 ACK，傳完才回到總機</td></tr>
+<tr><td class="k"><span>3</span></td><td>B 的請求不會不見（系統先暫存），但要<b>等 A 傳完</b>才有人處理</td></tr></tbody></table>
+<div class="warn"><div class="ic"><span>!</span></div><p><b>卡住的是「人」不是「線」</b>：只加 port 解決不了</p></div>
+</div></section>
+<section class="st"><h2><span class="no">STEP<b>4</b></span>開 Thread：多請店員</h2><div class="bd">
+<pre><code class="language-python">Thread(target=函式,
+       args=(...)).start()</code></pre>
+<p class="small">開一條新的執行流程跑這個函式，主程式<b>不等它</b>，馬上回去接下一位。</p>
+<table class="cmp"><thead><tr><th></th><th>解決什麼</th></tr></thead><tbody>
+<tr><th>新 port</th><td>A 的 ACK 和 B 的請求<b>不會寄到同一個信箱</b></td></tr>
+<tr><th>Thread</th><td class="t">同時有好幾個人做事，一個卡住等信<b>不會拖累別人</b></td></tr></tbody></table>
+<p class="point">兩個一起用：<b>地址分開＋人手分開</b></p>
+</div></section>
+</div>
+<footer class="foot"><span>▶ Socket 系列完</span><span class="pg">P.02</span></footer>
+</main>
+</body>
+</html>

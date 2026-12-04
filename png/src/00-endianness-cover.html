@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>Endianness 圖解 封面</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>*{margin:0;padding:0;box-sizing:border-box}body{background:#ccc}
+.c{width:1080px;height:1350px;background:#fffef6;position:relative;overflow:hidden;font-family:'Noto Sans TC',sans-serif;color:#111}
+
+.band{height:76px;background:#111;color:#ffd400;display:flex;justify-content:space-between;align-items:center;padding:0 48px;font-weight:900;font-size:24px;letter-spacing:3px}
+.band span:last-child{background:#ffd400;color:#111;padding:2px 16px}
+.ttl{padding:34px 48px 0}
+.ttl small{font-size:22px;font-weight:700;color:#555;letter-spacing:2px;display:block}
+.ttl h1{font-size:76px;font-weight:900;line-height:1.15;margin-top:14px}
+.ttl h1 em{font-style:normal;background:#ffd400;padding:0 10px}
+.ttl p{font-size:29px;font-weight:700;margin-top:14px;line-height:1.5}
+.hero{margin-top:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 48px}
+.it{border:5px solid #111;background:#fff;display:grid;grid-template-columns:150px 1fr;align-items:center;gap:12px;padding:30px 18px;position:relative;min-height:200px}
+.it .n{position:absolute;top:-5px;left:-5px;background:#111;color:#ffd400;font-weight:900;font-size:22px;width:40px;height:40px;display:grid;place-items:center}
+.it b{display:block;font-size:32px;font-weight:900;line-height:1.25}
+.it span{font-size:23px;font-weight:500;color:#333;line-height:1.4;display:block;margin-top:4px}
+.it svg{justify-self:center;transform:scale(1.15)}
+.foot{position:absolute;left:48px;right:48px;bottom:30px;display:flex;justify-content:space-between;align-items:center;border-top:5px solid #111;padding-top:16px;font-size:22px;font-weight:900}
+.foot .pg{background:#111;color:#fff;padding:2px 14px}
+
+.ttl h1{font-size:96px}
+.ch{display:flex;flex-direction:column;gap:22px;padding:10px 48px 0}
+.ch div{border:5px solid #111;background:#fff;display:grid;grid-template-columns:90px 1fr auto;align-items:center;min-height:128px}
+.ch .n{background:#111;color:#ffd400;font-family:'JetBrains Mono';font-weight:800;font-size:34px;height:100%;display:grid;place-items:center}
+.ch b{font-size:32px;font-weight:900;padding-left:20px}
+.ch span{font-size:22px;color:#444;padding-right:22px;font-weight:500}
+</style></head><body><div class="c"><div class="band"><span>Endianness 使用說明書</span><span>全 3 章</span></div>
+<div class="ttl"><small>Byte Order</small><h1><em>Endianness</em> 圖解</h1>
+<p>數字的 byte 先放哪一端：像日期寫 <b>2026/12/03</b> 還是 <b>03/12/2026</b></p></div>
+<div class="hero"><svg width="1080" height="430" viewBox="0 0 1080 430">
+<g transform="translate(170,230) scale(1,1)">
+<path d="M-58 190 Q-60 80 0 74 Q60 80 58 190 Z" fill="#ffd400" stroke="#111" stroke-width="5"/>
+<g transform="translate(46,40) rotate(-12)"><rect x="-16" y="-30" width="32" height="56" rx="6" fill="#fff" stroke="#111" stroke-width="4"/><rect x="-9" y="-21" width="18" height="30" fill="#ffd400" stroke="#111" stroke-width="2"/></g><path d="M24 86 Q44 70 44 54" fill="none" stroke="#111" stroke-width="16" stroke-linecap="round"/><path d="M24 86 Q44 70 44 54" fill="none" stroke="#ffe1c2" stroke-width="9" stroke-linecap="round"/>
+<circle cx="0" cy="0" r="48" fill="#ffe1c2" stroke="#111" stroke-width="5"/>
+<path d="M-48 -4 Q-50 -56 0 -54 Q52 -56 48 -6 Q30 -30 -6 -26 Q-30 -26 -48 -4Z" fill="#111" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="-16" cy="-6" r="5" fill="#111"/><circle cx="18" cy="-6" r="5" fill="#111"/>
+<ellipse cx="0" cy="9" rx="6" ry="8" fill="#111"/>
+</g>
+<g transform="translate(910,230) scale(-1,1)">
+<path d="M-58 190 Q-60 80 0 74 Q60 80 58 190 Z" fill="#fff" stroke="#111" stroke-width="5"/>
+<g transform="translate(46,40) rotate(-12)"><rect x="-16" y="-30" width="32" height="56" rx="6" fill="#fff" stroke="#111" stroke-width="4"/><rect x="-9" y="-21" width="18" height="30" fill="#ffd400" stroke="#111" stroke-width="2"/></g><path d="M24 86 Q44 70 44 54" fill="none" stroke="#111" stroke-width="16" stroke-linecap="round"/><path d="M24 86 Q44 70 44 54" fill="none" stroke="#ffe1c2" stroke-width="9" stroke-linecap="round"/>
+<circle cx="0" cy="0" r="48" fill="#ffe1c2" stroke="#111" stroke-width="5"/>
+<path d="M-48 -4 Q-50 -56 0 -54 Q52 -56 48 -6 Q30 -30 -6 -26 Q-30 -26 -48 -4Z" fill="#111" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="-16" cy="-6" r="5" fill="#111"/><circle cx="18" cy="-6" r="5" fill="#111"/>
+<path d="M-10 6 Q0 16 10 6" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g transform="translate(300,40)"><rect x="0" y="0" width="480" height="48" fill="#111"/><text x="240.0" y="32.64" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="24" fill="#ffd400">同一個數字 0x12345678</text></g>
+<g transform="translate(330,110)"><rect x="0" y="8" width="90" height="50" fill="#111"/><text x="45.0" y="40.2" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="20" fill="#ffd400">Big</text><rect x="100" y="0" width="80" height="66" fill="#ffd400" stroke="#111" stroke-width="5"/><text x="140.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">12</text><rect x="180" y="0" width="80" height="66" fill="#fff" stroke="#111" stroke-width="5"/><text x="220.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">34</text><rect x="260" y="0" width="80" height="66" fill="#fff" stroke="#111" stroke-width="5"/><text x="300.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">56</text><rect x="340" y="0" width="80" height="66" fill="#fff" stroke="#111" stroke-width="5"/><text x="380.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">78</text></g>
+<g transform="translate(330,200)"><rect x="0" y="8" width="90" height="50" fill="#111"/><text x="45.0" y="39.48" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="18" fill="#ffd400">Little</text><rect x="100" y="0" width="80" height="66" fill="#ffd400" stroke="#111" stroke-width="5"/><text x="140.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">78</text><rect x="180" y="0" width="80" height="66" fill="#fff" stroke="#111" stroke-width="5"/><text x="220.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">56</text><rect x="260" y="0" width="80" height="66" fill="#fff" stroke="#111" stroke-width="5"/><text x="300.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">34</text><rect x="340" y="0" width="80" height="66" fill="#fff" stroke="#111" stroke-width="5"/><text x="380.0" y="43.8" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="30" fill="#111">12</text></g>
+<text x="540" y="318" text-anchor="middle" font-size="64" font-weight="900" fill="#e60012" font-family="Noto Sans TC">?</text>
+<rect x="300" y="345" width="480" height="64" fill="#111"/>
+<text x="540" y="387" text-anchor="middle" font-size="26" font-weight="900" fill="#ffd400" font-family="Noto Sans TC">順序不同，數字就讀錯！</text>
+</svg></div>
+<div class="ch">
+<div><span class="n">01</span><b>byte 先放哪一端？</b><span>Big・Little・網路順序</span></div>
+<div><span class="n">02</span><b>看懂 0x</b><span>bit・byte・十六進位</span></div>
+<div><span class="n">03</span><b>Python struct</b><span>pack・unpack・!</span></div>
+</div>
+<div class="foot"><span>往右滑，開始看 ▶</span><span class="pg">COVER</span></div></div></body></html>

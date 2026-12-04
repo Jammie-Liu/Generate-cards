@@ -60,5 +60,5 @@ struct.pack('<H', 1)   # b'\x01\x00'：Little-Endian，小的先放
 
 建議拆成系列：
 
-- `05-endianness-hex.md`：bit / byte、十六進位怎麼讀、怎麼數 byte 數
-- `06-endianness-struct.md`：Python `struct` 格式表、pack / unpack 範例、不滿 1 byte 的欄位
+- `02-2-endianness-hex.md`：bit / byte、十六進位怎麼讀、怎麼數 byte 數
+- `02-3-endianness-struct.md`：Python `struct` 格式表、pack / unpack 範例、不滿 1 byte 的欄位

@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from png_parts import *
 import os, math
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","src")
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","endianness","src")
 GRAY="#cfcfcf"
 
 def tag(x,y,w,text,fs=20,bg="#111",fg=Y,h=40):
@@ -116,9 +116,9 @@ s4=pv(cell(30,90,130,70,"0100",fill=Y,fs=30)+txt(95,190,"Version 4",20,"#555")
 c06=[(s1,'<b>pack</b>：數字裝箱成 byte'),(s2,'<b>unpack</b>：byte 拆回數字（tuple）'),(s3,'格式要跟 pack <b>一模一樣</b>'),(s4,'不滿 1 byte → <b>自己先拼</b>')]
 
 cards=[
- ("04-endianness","Endianness","byte 先放哪一端？","01 / 03","Big-Endian 大的先放、Little-Endian 小的先放；網路一律用 Big-Endian。",c04,"▶ 下一張：看懂 0x","P.01"),
- ("05-endianness-hex","看懂 0x","bit、byte 與十六進位","02 / 03","1 byte = 8 bit = 2 個十六進位符號；每兩個符號切一刀，就知道幾個 byte。",c05,"▶ 下一張：Python struct","P.02"),
- ("06-endianness-struct","Python struct","數字 ⇄ byte","03 / 03","pack 把數字裝箱成 byte、unpack 拆回數字；格式開頭寫 ! 就是網路順序。",c06,"▶ Endianness 系列完","P.03"),
+ ("02-1-endianness","Endianness","byte 先放哪一端？","01 / 03","Big-Endian 大的先放、Little-Endian 小的先放；網路一律用 Big-Endian。",c04,"▶ 下一張：看懂 0x","P.01"),
+ ("02-2-endianness-hex","看懂 0x","bit、byte 與十六進位","02 / 03","1 byte = 8 bit = 2 個十六進位符號；每兩個符號切一刀，就知道幾個 byte。",c05,"▶ 下一張：Python struct","P.02"),
+ ("02-3-endianness-struct","Python struct","數字 ⇄ byte","03 / 03","pack 把數字裝箱成 byte、unpack 拆回數字；格式開頭寫 ! 就是網路順序。",c06,"▶ Endianness 系列完","P.03"),
 ]
 for name,t,sub,pg,summ,pan,foot,pno in cards:
     open(f"{OUT}/{name}.html","w",encoding="utf-8").write(comic(t,sub,pg,summ,pan,foot,pno))
@@ -152,5 +152,5 @@ cover_body=f'''<div class="band"><span>Endianness 使用說明書</span><span>�
 <div><span class="n">03</span><b>Python struct</b><span>pack・unpack・!</span></div>
 </div>
 <div class="foot"><span>往右滑，開始看 ▶</span><span class="pg">COVER</span></div>'''
-open(f"{OUT}/00-endianness-cover.html","w",encoding="utf-8").write(HEAD.replace('%T%','Endianness 圖解 封面').replace('%BG%',BG).replace('%CSS%',COVER_CSS).replace('%BODY%',cover_body))
+open(f"{OUT}/02-0-endianness-cover.html","w",encoding="utf-8").write(HEAD.replace('%T%','Endianness 圖解 封面').replace('%BG%',BG).replace('%CSS%',COVER_CSS).replace('%BODY%',cover_body))
 print("ok")

@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from png_parts import *
 import os
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","src")
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","tftp","src")
 GRAY="#cfcfcf"
 
 def tag(x,y,w,text,fs=20,bg="#111",fg=Y):
@@ -86,9 +86,9 @@ b4=pv(locker(40,90,1.3,open_=True)+person(Rx,PY,0.72,shirt="#555",flip=True,mout
 c03=[(b1,'Server 在 <b>port 69</b> 接請求（總機）'),(b2,'開<b>新 port</b> 傳檔，這對 port 叫 <b>TID</b>'),(b3,'錯的 port 寄來 → 回 <b>ERROR 5</b>'),(b4,'沒帳密 → 只在<b>內網</b>用、關掉寫入')]
 
 cards=[
- ("01-tftp","TFTP","最陽春的檔案傳輸協定","01 / 03","UDP、免登入、只能讀寫；檔案切成 512 bytes 一塊，傳一塊等一個 ACK。",c01,"▶ 下一張：TFTP 的兩個坑","P.01"),
- ("02-tftp-pitfalls","TFTP 的兩個坑","重複傳送與編號用完","02 / 03","ACK 遲到會讓每塊傳兩次；編號只有 2 byte，65535 之後從 0 重來。",c02,"▶ 下一張：門牌與出錯處理","P.02"),
- ("03-tftp-port-error","TFTP 的門牌","Port 69、TID、錯誤碼","03 / 03","port 69 接請求、新 port 傳檔；出錯回 ERROR；沒帳密只適合內網。",c03,"▶ TFTP 系列完","P.03"),
+ ("01-1-tftp","TFTP","最陽春的檔案傳輸協定","01 / 03","UDP、免登入、只能讀寫；檔案切成 512 bytes 一塊，傳一塊等一個 ACK。",c01,"▶ 下一張：TFTP 的兩個坑","P.01"),
+ ("01-2-tftp-pitfalls","TFTP 的兩個坑","重複傳送與編號用完","02 / 03","ACK 遲到會讓每塊傳兩次；編號只有 2 byte，65535 之後從 0 重來。",c02,"▶ 下一張：門牌與出錯處理","P.02"),
+ ("01-3-tftp-port-error","TFTP 的門牌","Port 69、TID、錯誤碼","03 / 03","port 69 接請求、新 port 傳檔；出錯回 ERROR；沒帳密只適合內網。",c03,"▶ TFTP 系列完","P.03"),
 ]
 for name,t,sub,pg,summ,pan,foot,pno in cards:
     open(f"{OUT}/{name}.html","w",encoding="utf-8").write(comic(t,sub,pg,summ,pan,foot,pno))
@@ -112,5 +112,5 @@ cover_body=f'''<div class="band"><span>TFTP 使用說明書</span><span>全 3 �
 <div><span class="n">03</span><b>TFTP 的門牌</b><span>Port 69・TID・錯誤碼</span></div>
 </div>
 <div class="foot"><span>往右滑，開始看 ▶</span><span class="pg">COVER</span></div>'''
-open(f"{OUT}/00-tftp-cover.html","w",encoding="utf-8").write(HEAD.replace('%T%','TFTP 圖解 封面').replace('%BG%',BG).replace('%CSS%',COVER_CSS).replace('%BODY%',cover_body))
+open(f"{OUT}/01-0-tftp-cover.html","w",encoding="utf-8").write(HEAD.replace('%T%','TFTP 圖解 封面').replace('%BG%',BG).replace('%CSS%',COVER_CSS).replace('%BODY%',cover_body))
 print("ok")

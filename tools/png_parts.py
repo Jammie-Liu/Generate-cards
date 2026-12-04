@@ -1,4 +1,5 @@
-OUT="/mnt/project-files/Generate-cards/png/drafts"
+import os
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","png","src")
 Y="#ffd400"; K="#111"; R="#e60012"; BG="#fffef6"; SKIN="#ffe1c2"
 
 def person(x,y,s=1,shirt=Y,flip=False,hair="#111",mouth="smile",phone=True):
@@ -151,5 +152,5 @@ P2_BODY=f'''<div class="hd"><h1>TFTP<small>最陽春的檔案傳輸協定</small
 
 if __name__=="__main__":
   for k,t,css,body in [("p1","01 TFTP（說明書插畫版）",P1_CSS,P1_BODY),("p2","01 TFTP（四格漫畫版）",P2_CSS,P2_BODY)]:
-    open(f"{OUT}/01-tftp-{k}.html","w",encoding="utf-8").write(HEAD.replace('%T%',t).replace('%BG%',BG).replace('%CSS%',css).replace('%BODY%',body))
+    open(f"{OUT}/sample-{k}.html","w",encoding="utf-8").write(HEAD.replace('%T%',t).replace('%BG%',BG).replace('%CSS%',css).replace('%BODY%',body))
   print("ok")

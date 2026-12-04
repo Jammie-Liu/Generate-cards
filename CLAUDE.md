@@ -1,6 +1,6 @@
 # Generate-cards
 
-把使用者整理好的資訊，做成**風格統一的單頁教學圖卡**。之後會整理成本專案專用的 skill。
+把使用者整理好的資訊，做成**風格統一的單頁教學圖卡**。操作步驟見專案 skill：`.claude/skills/make-cards/SKILL.md`（輸入 `/make-cards` 啟用）。
 
 ## 對象與語言
 

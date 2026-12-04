@@ -1,0 +1,4 @@
+__pycache__/
+*.preview.png
+node_modules/
+package*.json

@@ -56,5 +56,5 @@ TFTP 用 UDP、不用登入、只能讀寫檔案；檔案切成 512 bytes 一塊
 
 已拆成系列：
 
-- `02-tftp-pitfalls.md`：魔法師的學徒症候群、檔案大小上限與 roll-over
-- `03-tftp-port-error.md`：Port 69 與 TID、封包格式、錯誤碼、安全性
+- `01-2-tftp-pitfalls.md`：魔法師的學徒症候群、檔案大小上限與 roll-over
+- `01-3-tftp-port-error.md`：Port 69 與 TID、封包格式、錯誤碼、安全性

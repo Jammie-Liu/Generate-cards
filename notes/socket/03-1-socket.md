@@ -53,4 +53,4 @@ s.sendto(資料, (IP, port))
 
 - （建議補充，請確認要不要放）`recvfrom(1024)` 的 1024 = 一次最多收幾 byte；TFTP 封包最大 516 bytes，所以 1024 夠用。
 - （小提醒）Python 3.10 起 `socket.timeout` 就是 `TimeoutError`，兩個名字都能接到。
-- Server / Client 分工與 Thread → 放下一張 `08-socket-thread`。
+- Server / Client 分工與 Thread → 放下一張 `03-2-socket-thread`。

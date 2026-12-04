@@ -1,4 +1,4 @@
-// 把 html/ 的 A4 圖卡截成預覽圖：node tools/shothtml.js html/tftp/01-tftp.html [輸出.png]
+// 把 html/ 的 A4 圖卡截成預覽圖：node tools/shothtml.js html/tftp/01-1-tftp.html [輸出.png]
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const f=path.resolve(process.argv[2]);const out=process.argv[3]||f.replace(/\.html$/,'.preview.png');
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:900,height:1200},deviceScaleFactor:1.5});

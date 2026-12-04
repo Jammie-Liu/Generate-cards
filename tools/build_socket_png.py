@@ -92,8 +92,8 @@ r4=pv(person(55,230,0.55,shirt=Y,mouth="smile")
 c08=[(r1,'Client 先寄到 <b>總機 69</b>'),(r2,'Server 開<b>新 port</b> 專門服務你'),(r3,'只有一個店員 → <b>B 要等 A 傳完</b>'),(r4,'開 <b>Thread</b>：多請一個店員')]
 
 cards=[
- ("07-socket","Socket","程式收發封包的郵筒","01 / 02","開郵筒、釘門牌、寄信、等信：4 個動作就能寫 UDP 程式。",c07,"▶ 下一張：Server、Client 與 Thread","P.01"),
- ("08-socket-thread","Thread","同時服務很多人","02 / 02","port 是地址、thread 是做事的人：新 port 分開信件，Thread 讓每位客人都有人接。",c08,"▶ Socket 系列完","P.02"),
+ ("03-1-socket","Socket","程式收發封包的郵筒","01 / 02","開郵筒、釘門牌、寄信、等信：4 個動作就能寫 UDP 程式。",c07,"▶ 下一張：Server、Client 與 Thread","P.01"),
+ ("03-2-socket-thread","Thread","同時服務很多人","02 / 02","port 是地址、thread 是做事的人：新 port 分開信件，Thread 讓每位客人都有人接。",c08,"▶ Socket 系列完","P.02"),
 ]
 
 # ---------- cover ----------
@@ -128,5 +128,5 @@ cover_body=f'''<div class="band"><span>Socket 使用說明書</span><span>全 2 
 if __name__=="__main__":
     for name,t,sub,pg,summ,pan,foot,pno in cards:
         open(f"{OUT}/{name}.html","w",encoding="utf-8").write(comic(t,sub,pg,summ,pan,foot,pno))
-    open(f"{OUT}/00-socket-cover.html","w",encoding="utf-8").write(HEAD.replace('%T%','Socket 圖解 封面').replace('%BG%',BG).replace('%CSS%',COVER_CSS).replace('%BODY%',cover_body))
+    open(f"{OUT}/03-0-socket-cover.html","w",encoding="utf-8").write(HEAD.replace('%T%','Socket 圖解 封面').replace('%BG%',BG).replace('%CSS%',COVER_CSS).replace('%BODY%',cover_body))
     print("ok")
